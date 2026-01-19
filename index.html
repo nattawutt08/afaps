@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Flex Message Ready</title>
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #eef2ff;
+        }
+        .msg {
+            display: none;
+            padding: 20px 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            font-size: 18px;
+            text-align: center;
+            color: #333;
+        }
+        #errorMsg { 
+            color: #d9534f;
+            word-break: break-word;
+            max-width: 80vw;
+        }
+    </style>
+</head>
+<body>
+    <div class="msg" id="loadingMsg">⏳ กำลังเริ่มต้น LIFF และเตรียมการแชร์...</div>
+    <div class="msg" id="successMsg">✅ แชร์ให้เพื่อน ๆ สำเร็จแล้ว</div>
+    <div class="msg" id="errorMsg">❌ เกิดข้อผิดพลาดในการแชร์</div> 
+
+    <script>
+        // --- ส่วนการกำหนด Flex Message ---
+        const flexMessage = {
+            type: "flex",
+            altText: "📚 แนะนำหนังสือน่าอ่าน โดย นตท.ชั้นปีที่ 2",
+            contents: {
+                "type": "carousel",
+                "contents": [
+                    {
+                        "type": "bubble",
+                        "body": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "contents": [
+                                {
+                                    "type": "image",
+                                    "url": "https://img5.pic.in.th/file/secure-sv1/174ec2ec3d4faa6a0.png",
+                                    "size": "full",
+                                    "animated": true,
+                                    "aspectMode": "cover",
+                                    "aspectRatio": "2.3:3",
+                                    "offsetBottom": "none"
+                                },
+                                {
+                                    "type": "button",
+                                    "action": {
+                                        "type": "uri",
+                                        "uri": "https://liff.line.me/2008925234-daogSDbe",
+                                        "label": "    "
+                                    },
+                                    "position": "absolute",
+                                    "offsetTop": "73%",
+                                    "offsetEnd": "18%",
+                                    "gravity": "bottom",
+                                    "offsetStart": "15%",
+                                    "offsetBottom": "15%"
+                                }
+                            ],
+                            "borderWidth": "none",
+                            "paddingAll": "none"
+                        }
+                    },
+                    {
+                        "type": "bubble",
+                        "hero": {
+                            "type": "image",
+                            "url": "https://img5.pic.in.th/file/secure-sv1/2ac4bc678d2a10cc1.png",
+                            "size": "full",
+                            "aspectMode": "cover",
+                            "aspectRatio": "2.9:3",
+                            "animated": true,
+                            "action": {
+                                "type": "uri",
+                                "label": "action",
+                                "uri": "https://youtube.com/shorts/yobm89C59Ns?si=921RiGPCTle-vpre"
+                            }
+                        },
+                        "body": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "backgroundColor": "#9370DB",
+                            "contents": [
+                                {
+                                    "type": "text",
+                                    "text": "ultra biology",
+                                    "weight": "bold",
+                                    "size": "sm",
+                                    "color": "#3399FF",
+                                    "wrap": true
+                                },
+                                {
+                                    "type": "text",
+                                    "text": "แนะนำโดย : นตท.พศวีร์ เชยบัวแก้ว ",
+                                    "size": "sm",
+                                    "color": "#6A1B9A",
+                                    "wrap": true
+                                }
+                            ],
+                            "cornerRadius": "none"
+                        }
+                    },
+                    {
+                        "type": "bubble",
+                        "hero": {
+                            "type": "image",
+                            "url": "https://img5.pic.in.th/file/secure-sv1/35e2aae27b9192d71.png",
+                            "size": "full",
+                            "aspectMode": "cover",
+                            "aspectRatio": "2.9:3",
+                            "animated": true,
+                            "action": {
+                                "type": "uri",
+                                "label": "action",
+                                "uri": "https://youtube.com/shorts/LFKOqcgRK5Y?si=uNrE2lrkvtzkcMFQ/"
+                            }
+                        },
+                        "body": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "backgroundColor": "#9370DB",
+                            "contents": [
+                                {
+                                    "type": "text",
+                                    "weight": "bold",
+                                    "size": "md",
+                                    "color": "#48D1CC",
+                                    "wrap": true,
+                                    "text": "เก่ง พูด ภาษาอังกฤษแบบมือโปร"
+                                },
+                                {
+                                    "type": "text",
+                                    "text": "แนะนำโดย : นตท.ภัทรพล ภักดีอาสา",
+                                    "size": "sm",
+                                    "color": "#6A1B9A",
+                                    "wrap": true
+                                }
+                            ],
+                            "cornerRadius": "none"
+                        }
+                    }
+                ]
+            }
+        }; 
+
+        // --- ส่วนฟังก์ชันการทำงาน ---
+        function displayMessage(id) {
+            document.querySelectorAll('.msg').forEach(el => el.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+        }
+
+        async function main() {
+            displayMessage('loadingMsg');
+            
+            try {
+                // เริ่มต้น LIFF
+                await liff.init({ liffId: "2008925234-daogSDbe" });  
+
+                if (!liff.isLoggedIn()) {
+                    liff.login();
+                    return;
+                }
+                
+                // ตรวจสอบว่าเปิดใน LINE หรือไม่
+                if (!liff.isApiAvailable("shareTargetPicker")) {
+                    throw new Error("ฟีเจอร์นี้แชร์ได้เฉพาะบนมือถือ หรือแอป LINE เท่านั้น");
+                }
+
+                document.getElementById("loadingMsg").style.display = "none";
+
+                // สั่งให้แชร์
+                const result = await liff.shareTargetPicker([flexMessage]);
+                
+                if (result) {
+                    displayMessage('successMsg');
+                    setTimeout(() => liff.closeWindow(), 2000);
+                } else {
+                    // กรณีกดปิดหน้าต่างเลือกเพื่อน (ยกเลิก)
+                    liff.closeWindow();
+                }
+
+            } catch (err) {
+                console.error("Share Error:", err);
+                const errorMsgElement = document.getElementById('errorMsg');
+                errorMsgElement.innerHTML = `❌ เกิดข้อผิดพลาด: <br> ${err.message || 'ไม่ทราบสาเหตุ'}`;
+                displayMessage('errorMsg'); 
+                // ไม่ปิดหน้าต่างทันที เพื่อให้อ่าน Error ได้
+            }
+        }
+
+        main();
+    </script>
+</body>
+</html>
